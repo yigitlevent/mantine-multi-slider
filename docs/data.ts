@@ -28,9 +28,9 @@ export const PACKAGE_DATA: PackageData = {
   packageName: 'mantine-multi-slider',
   packageDescription:
     'Mantine slider with any number of thumbs that splits a total into colored sections',
-  mdxFileUrl: 'https://github.com/yigitlevent/mantine-multi-slider/blob/master/docs/docs.mdx',
+  mdxFileUrl: 'https://github.com/yigitlevent/mantine-multi-slider/blob/main/docs/docs.mdx',
   repositoryUrl: 'https://github.com/yigitlevent/mantine-multi-slider',
-  licenseUrl: 'https://github.com/yigitlevent/mantine-multi-slider/blob/master/LICENSE',
+  licenseUrl: 'https://github.com/yigitlevent/mantine-multi-slider/blob/main/LICENSE',
   author: {
     name: 'Yiğit Levent',
     githubUsername: 'yigitlevent',
