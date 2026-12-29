@@ -1,0 +1,48 @@
+import { InstallScript } from './components/InstallScript/InstallScript';
+import * as demos from './demos';
+
+## Installation
+
+<InstallScript packages="mantine-multi-slider" />
+
+After installation import package styles at the root of your application:
+
+```tsx
+import '@mantine/core/styles.css';
+// Import after @mantine/core styles
+import 'mantine-multi-slider/styles.css';
+```
+
+## Usage
+
+`value` is an array with the size of each section, there is a thumb between every two sections.
+When a thumb is moved, only the two sections next to it change, the total always stays the same:
+
+<Demo data={demos.usage} />
+
+## Configurator
+
+<Demo data={demos.configurator} />
+
+## Number of thumbs
+
+The number of thumbs is always one less than the number of values. `sections` must have
+one item for each value:
+
+<Demo data={demos.thumbs} />
+
+## minRange and step
+
+Thumbs stop at their neighbors. Set `minRange` to define the minimum size of each section
+and `step` to define how far thumbs move at once:
+
+<Demo data={demos.minRange} />
+
+## Accessibility
+
+Set `name` on each section to label thumbs, for example, the thumb between `Rent` and `Food`
+sections has `Rent / Food` label. Focused thumb can be moved with the keyboard:
+
+- `Arrow` keys – by `step`
+- `Shift + Arrow`, `PageUp` and `PageDown` – by `largeStep`
+- `Home` and `End` – to the previous and the next thumb

@@ -1,0 +1,42 @@
+{
+  "name": "mantine-multi-slider",
+  "version": "0.0.0",
+  "description": "Mantine slider with any number of thumbs that splits a total into colored sections",
+  "homepage": "https://yigitlevent.github.io/mantine-multi-slider/",
+  "packageManager": "yarn@4.18.1",
+  "license": "MIT",
+  "author": "Yiğit Levent (https://github.com/yigitlevent)",
+  "keywords": [
+    "extension",
+    "mantine",
+    "multi-thumb",
+    "range",
+    "react",
+    "slider"
+  ],
+  "main": "./dist/cjs/index.cjs",
+  "module": "./dist/esm/index.mjs",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/types/index.d.mts",
+        "default": "./dist/esm/index.mjs"
+      },
+      "require": {
+        "types": "./dist/types/index.d.ts",
+        "default": "./dist/cjs/index.cjs"
+      }
+    },
+    "./styles.css": "./dist/styles.css",
+    "./styles.layer.css": "./dist/styles.layer.css"
+  },
+  "repository": "https://github.com/yigitlevent/mantine-multi-slider.git",
+  "peerDependencies": {
+    "@mantine/core": ">=9.0.0",
+    "@mantine/hooks": ">=9.0.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "bugs": "https://github.com/yigitlevent/mantine-multi-slider/issues"
+}
