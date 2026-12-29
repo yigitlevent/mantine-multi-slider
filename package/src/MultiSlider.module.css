@@ -113,10 +113,10 @@
   white-space: nowrap;
   pointer-events: none;
   user-select: none;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--multi-slider-label-shift, 0px)));
 
   @mixin rtl {
-    transform: translateX(50%);
+    transform: translateX(calc(50% + var(--multi-slider-label-shift, 0px)));
   }
 
   @mixin light {

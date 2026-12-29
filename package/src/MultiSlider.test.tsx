@@ -198,6 +198,28 @@ describe('MultiSlider', () => {
       expect(document.querySelectorAll('.mantine-MultiSlider-label')).toHaveLength(1);
     });
 
+    it('stays inside the screen', () => {
+      const setLabelRect = (left: number, right: number) =>
+        jest
+          .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+          .mockReturnValue({ left, right } as DOMRect);
+      const getShift = () =>
+        (getLabel() as HTMLElement).style.getPropertyValue('--multi-slider-label-shift');
+      jest.spyOn(document.documentElement, 'clientWidth', 'get').mockReturnValue(300);
+
+      setLabelRect(250, 340);
+      render(<MultiSlider {...defaultProps} />);
+      fireEvent.mouseEnter(getSection(0));
+      expect(getShift()).toBe('-44px');
+      setLabelRect(-10, 80);
+      fireEvent.mouseEnter(getSection(1));
+      expect(getShift()).toBe('14px');
+      setLabelRect(100, 190);
+      fireEvent.mouseEnter(getSection(2));
+      expect(getShift()).toBe('0px');
+      jest.restoreAllMocks();
+    });
+
     it('works when disabled and can be turned off', () => {
       const { rerender } = render(<MultiSlider {...defaultProps} disabled />);
       fireEvent.mouseEnter(getSection(0));

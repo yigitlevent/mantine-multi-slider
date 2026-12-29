@@ -19,7 +19,7 @@ import {
   useProps,
   useStyles,
 } from '@mantine/core';
-import { useMove, useUncontrolled } from '@mantine/hooks';
+import { useIsomorphicEffect, useMove, useUncontrolled } from '@mantine/hooks';
 import React, { useRef, useState } from 'react';
 import { getClosestThumbs, getThumbPositions, getTotal, moveThumb } from './move-thumb';
 import classes from './MultiSlider.module.css';
@@ -110,6 +110,9 @@ interface LabelTarget {
   index: number;
 }
 
+/** Minimum distance between the label and the edge of the screen in px */
+const LABEL_SCREEN_OFFSET = 4;
+
 interface DragState {
   /** Value at the moment when the track was pressed */
   initial: number[];
@@ -196,6 +199,7 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
   const theme = useMantineTheme();
   const { dir } = useDirection();
   const thumbsRef = useRef<(HTMLDivElement | null)[]>([]);
+  const labelRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<DragState | null>(null);
 
   const [hovered, setHovered] = useState<LabelTarget | null>(null);
@@ -312,6 +316,21 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
     onMouseLeave: () => setHovered(null),
   });
 
+  // Runs after each render, label moves and changes its width while a thumb is dragged
+  useIsomorphicEffect(() => {
+    const node = labelRef.current;
+
+    if (!node) {
+      return;
+    }
+
+    node.style.setProperty('--multi-slider-label-shift', '0px');
+    const { left, right } = node.getBoundingClientRect();
+    const max = document.documentElement.clientWidth - LABEL_SCREEN_OFFSET;
+    const shift = Math.max(LABEL_SCREEN_OFFSET - left, Math.min(0, max - right));
+    node.style.setProperty('--multi-slider-label-shift', `${shift}px`);
+  });
+
   const labelTarget: LabelTarget | null =
     activeThumb === null ? hovered : { type: 'thumb', index: activeThumb };
 
@@ -337,6 +356,7 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
 
     return (
       <Box
+        ref={labelRef}
         aria-hidden
         __vars={{ '--multi-slider-label-offset': `${getPercent(position)}%` }}
         {...getStyles('label')}
