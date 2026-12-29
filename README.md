@@ -2,7 +2,7 @@
 
 A [Mantine](https://mantine.dev) slider with any number of thumbs. It splits a total into colored sections, for example, to divide a budget.
 
-```
+```txt
 ----X--------X----X--    [4, 8, 4, 2]
 --X----------X----X--    [2, 10, 4, 2]
 ```
