@@ -99,3 +99,31 @@
     display: none;
   }
 }
+
+.label {
+  position: absolute;
+  bottom: calc(100% + rem(8px));
+  inset-inline-start: var(--multi-slider-label-offset);
+  z-index: 2;
+  padding: calc(var(--mantine-spacing-xs) / 2);
+  border-radius: var(--mantine-radius-sm);
+  color: var(--mantine-color-white);
+  font-size: var(--mantine-font-size-xs);
+  line-height: 1;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  transform: translateX(-50%);
+
+  @mixin rtl {
+    transform: translateX(50%);
+  }
+
+  @mixin light {
+    background-color: var(--mantine-color-gray-9);
+  }
+
+  @mixin dark {
+    background-color: var(--mantine-color-dark-4);
+  }
+}

@@ -19,11 +19,11 @@ import {
   useStyles,
 } from '@mantine/core';
 import { useMove, useUncontrolled } from '@mantine/hooks';
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { getClosestThumbs, getThumbPositions, getTotal, moveThumb } from './move-thumb';
 import classes from './MultiSlider.module.css';
 
-export type MultiSliderStylesNames = 'root' | 'track' | 'section' | 'thumb';
+export type MultiSliderStylesNames = 'root' | 'track' | 'section' | 'thumb' | 'label';
 export type MultiSliderCssVariables = {
   root:
     | '--multi-slider-size'
@@ -69,6 +69,9 @@ export interface MultiSliderProps
   /** Minimum size of each section, `0` by default */
   minRange?: number;
 
+  /** Content of the label displayed when a section is hovered. When a thumb is hovered, focused or dragged, labels of both sections next to it are displayed. Set to `null` to disable. Value rounded to 2 decimals by default. */
+  label?: ((value: number, index: number) => React.ReactNode) | null;
+
   /** Hides thumbs and disables interactions, `false` by default */
   disabled?: boolean;
 
@@ -92,6 +95,11 @@ export type MultiSliderFactory = Factory<{
   vars: MultiSliderCssVariables;
 }>;
 
+interface LabelTarget {
+  type: 'section' | 'thumb';
+  index: number;
+}
+
 interface DragState {
   /** Value at the moment when the track was pressed */
   initial: number[];
@@ -106,6 +114,7 @@ const defaultProps = {
   step: 1,
   minRange: 0,
   size: 'md',
+  label: (value: number) => Number(value.toFixed(2)),
 } satisfies Partial<MultiSliderProps>;
 
 const varsResolver = createVarsResolver<MultiSliderFactory>(
@@ -141,6 +150,7 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
     step,
     largeStep,
     minRange,
+    label,
     disabled,
     size,
     radius,
@@ -168,6 +178,11 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
   const { dir } = useDirection();
   const thumbsRef = useRef<(HTMLDivElement | null)[]>([]);
   const dragRef = useRef<DragState | null>(null);
+
+  const [hovered, setHovered] = useState<LabelTarget | null>(null);
+
+  /** Thumb that is dragged or was last used with the keyboard, its label is displayed instead of the hovered one */
+  const [activeThumb, setActiveThumb] = useState<number | null>(null);
 
   const [_value, setValue] = useUncontrolled({
     value,
@@ -197,6 +212,7 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
 
     dragRef.current = { initial, thumbs: pressed, current: next };
     thumbsRef.current[index]?.focus({ preventScroll: true });
+    setActiveThumb(index);
 
     if (!isEqual(next, _value)) {
       setValue(next);
@@ -212,6 +228,7 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
       onScrubEnd: () => {
         const drag = dragRef.current;
         dragRef.current = null;
+        setActiveThumb(null);
 
         if (drag && !isEqual(drag.initial, drag.current)) {
           onChangeEnd?.(drag.current);
@@ -255,6 +272,7 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
     }
 
     event.preventDefault();
+    setActiveThumb(index);
     const target = positions[index] + delta;
     const next = moveThumb({ values: _value, index, target, step, minRange });
 
@@ -262,6 +280,52 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
       setValue(next);
       onChangeEnd?.(next);
     }
+  };
+
+  const getHoverProps = (type: LabelTarget['type'], index: number) => ({
+    onMouseEnter: () => {
+      setHovered({ type, index });
+
+      if (!dragRef.current) {
+        setActiveThumb(null);
+      }
+    },
+    onMouseLeave: () => setHovered(null),
+  });
+
+  const labelTarget: LabelTarget | null =
+    activeThumb === null ? hovered : { type: 'thumb', index: activeThumb };
+
+  const renderLabel = () => {
+    if (!label || !labelTarget) {
+      return null;
+    }
+
+    const { type, index } = labelTarget;
+    const indices = (type === 'thumb' ? [index, index + 1] : [index]).filter(
+      (item) => item < _value.length
+    );
+    const parts = indices
+      .map((item) => label(_value[item], item))
+      .filter((part) => part !== null && part !== undefined);
+
+    if (parts.length === 0) {
+      return null;
+    }
+
+    const start = positions[index - 1] ?? 0;
+    const position = type === 'thumb' ? positions[index] : start + _value[index] / 2;
+
+    return (
+      <Box
+        aria-hidden
+        __vars={{ '--multi-slider-label-offset': `${getPercent(position)}%` }}
+        {...getStyles('label')}
+      >
+        {parts[0]}
+        {parts.length > 1 && <> / {parts[1]}</>}
+      </Box>
+    );
   };
 
   const firstVisible = _value.findIndex((item) => item > 0);
@@ -286,6 +350,7 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
             ? 'calc(var(--multi-slider-size) * -1)'
             : `${offset}%`,
         }}
+        {...getHoverProps('section', index)}
         {...getStyles('section')}
       />
     );
@@ -308,6 +373,9 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
       aria-valuetext={`${_value[index]} / ${_value[index + 1]}`}
       aria-disabled={disabled}
       onKeyDown={(event: React.KeyboardEvent) => handleThumbKeyDown(event, index)}
+      onFocus={() => setActiveThumb(index)}
+      onBlur={() => setActiveThumb(null)}
+      {...getHoverProps('thumb', index)}
       mod={{ disabled }}
       __vars={{ '--multi-slider-thumb-offset': `${getPercent(position)}%` }}
       {...getStyles('thumb', { focusable: true })}
@@ -319,6 +387,7 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
       <Box ref={trackRef} mod={{ disabled }} {...getStyles('track')}>
         {sectionElements}
         {thumbElements}
+        {renderLabel()}
       </Box>
     </Box>
   );

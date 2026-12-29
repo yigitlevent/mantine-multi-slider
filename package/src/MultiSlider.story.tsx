@@ -47,6 +47,18 @@ export function Sizes() {
   );
 }
 
+export function Label() {
+  return (
+    <div style={{ padding: 40, display: 'grid', gap: 40 }}>
+      <MultiSlider
+        sections={sections}
+        label={(value, index) => `${sections[index].name}: ${value}%`}
+      />
+      <MultiSlider sections={sections} label={null} />
+    </div>
+  );
+}
+
 export function Disabled() {
   return (
     <div style={{ padding: 40 }}>

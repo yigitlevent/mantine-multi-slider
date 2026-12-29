@@ -7,6 +7,7 @@ export const MultiSliderStylesApi: StylesApiData<MultiSliderFactory> = {
     track: 'Contains sections and thumbs, handles dragging',
     section: 'Colored part of the track, one for each value',
     thumb: 'Thumb between two sections',
+    label: 'Label displayed above the hovered section or the active thumb',
   },
 
   vars: {

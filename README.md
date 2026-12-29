@@ -10,6 +10,7 @@ A [Mantine](https://mantine.dev) slider with any number of thumbs. It splits a t
 - Any number of thumbs, there is one between every two sections
 - Each section has its own color and value
 - Moving a thumb changes only the two sections next to it, the total always stays the same
+- Label with the value of the hovered section, and of both sections next to a moving thumb
 - Mouse, touch, keyboard and right-to-left support
 - Mantine Styles API and theme default props
 
@@ -57,6 +58,7 @@ function Demo() {
 | `step` | `number` | `1` | How far thumbs move at once |
 | `largeStep` | `number` | `10 × step` | The same for `Shift + Arrow`, `PageUp` and `PageDown` |
 | `minRange` | `number` | `0` | Minimum size of each section |
+| `label` | `((value: number, index: number) => ReactNode) \| null` | Value rounded to 2 decimals | Label shown on hover, focus and drag, `null` turns it off |
 | `disabled` | `boolean` | `false` | Hides thumbs and disables interactions |
 | `size` | `MantineSize \| number` | `'md'` | Track height |
 | `radius` | `MantineRadius` | `1000px` | Border radius of the track and thumbs |

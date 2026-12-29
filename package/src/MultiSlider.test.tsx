@@ -153,4 +153,59 @@ describe('MultiSlider', () => {
     await release();
     expect(onChange).not.toHaveBeenCalled();
   });
+
+  describe('label', () => {
+    const getLabel = () => document.querySelector('.mantine-MultiSlider-label');
+    const getSection = (index: number) =>
+      document.querySelectorAll('.mantine-MultiSlider-section')[index];
+    const named = (value: number, index: number) =>
+      `${defaultProps.sections[index].name}: ${value}`;
+
+    it('displays value of the hovered section', () => {
+      render(<MultiSlider {...defaultProps} defaultValue={[4, 8.126, 4, 2]} />);
+      expect(getLabel()).toBe(null);
+      fireEvent.mouseEnter(getSection(1));
+      expect(getLabel()).toHaveTextContent(/^8.13$/);
+      fireEvent.mouseLeave(getSection(1));
+      expect(getLabel()).toBe(null);
+    });
+
+    it('displays both values next to the hovered or focused thumb', () => {
+      render(<MultiSlider {...defaultProps} label={named} />);
+      const thumbs = screen.getAllByRole('slider');
+      fireEvent.mouseEnter(thumbs[0]);
+      expect(getLabel()).toHaveTextContent('first: 4 / second: 8');
+      fireEvent.mouseLeave(thumbs[0]);
+
+      act(() => thumbs[1].focus());
+      fireEvent.keyDown(thumbs[1], { key: 'ArrowLeft' });
+      expect(getLabel()).toHaveTextContent('second: 7 / third: 5');
+      act(() => thumbs[1].blur());
+      expect(getLabel()).toBe(null);
+    });
+
+    it('displays only the thumb label while dragging', async () => {
+      render(<MultiSlider {...defaultProps} />);
+      fireEvent.mouseEnter(getSection(0));
+      await press(20);
+      expect(getLabel()).toHaveTextContent('2 / 10');
+      fireEvent.mouseLeave(getSection(0));
+      fireEvent.mouseEnter(getSection(1));
+      await move(50);
+      expect(getLabel()).toHaveTextContent('5 / 7');
+      await release();
+      expect(getLabel()).toHaveTextContent(/^7$/);
+      expect(document.querySelectorAll('.mantine-MultiSlider-label')).toHaveLength(1);
+    });
+
+    it('works when disabled and can be turned off', () => {
+      const { rerender } = render(<MultiSlider {...defaultProps} disabled />);
+      fireEvent.mouseEnter(getSection(0));
+      expect(getLabel()).toHaveTextContent(/^4$/);
+      rerender(<MultiSlider {...defaultProps} label={null} />);
+      expect(getLabel()).toBe(null);
+      rerender(<MultiSlider {...defaultProps} label={() => null} />);
+      expect(getLabel()).toBe(null);
+    });
+  });
 });
