@@ -59,6 +59,22 @@ export function Label() {
   );
 }
 
+export function WithValues() {
+  const shared = { sections, withValues: true, autoContrast: true, size: 24, thumbSize: 24 };
+  return (
+    <div style={{ padding: 40, display: 'grid', gap: 40 }}>
+      <MultiSlider {...shared} defaultValue={[40, 30, 25, 5]} />
+      <MultiSlider {...shared} defaultValue={[0, 30, 70, 0]} />
+      <MultiSlider {...shared} disabled />
+      <MultiSlider
+        {...shared}
+        size={40}
+        renderValue={(value, index) => `${sections[index].name} ${value}%`}
+      />
+    </div>
+  );
+}
+
 export function Disabled() {
   return (
     <div style={{ padding: 40 }}>

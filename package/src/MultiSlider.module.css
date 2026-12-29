@@ -127,3 +127,29 @@
     background-color: var(--mantine-color-dark-4);
   }
 }
+
+.value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding-inline: var(--multi-slider-value-start) var(--multi-slider-value-end);
+  color: var(--multi-slider-value-color);
+  font-size: min(calc(var(--multi-slider-size) * 0.65), rem(18px));
+  font-weight: bold;
+  line-height: 1;
+  white-space: nowrap;
+  user-select: none;
+
+  /* Fills the first line, content that does not fit next to it wraps to the second line, which is clipped */
+  &::before {
+    content: '';
+    width: 0;
+    height: 100%;
+  }
+}

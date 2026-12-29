@@ -208,4 +208,47 @@ describe('MultiSlider', () => {
       expect(getLabel()).toBe(null);
     });
   });
+
+  describe('withValues', () => {
+    const getValues = () =>
+      Array.from(document.querySelectorAll('.mantine-MultiSlider-value')).map(
+        (node) => node.textContent
+      );
+
+    it('displays values inside sections only when withValues is set', () => {
+      const { rerender } = render(<MultiSlider {...defaultProps} renderValue={() => 'test'} />);
+      expect(getValues()).toEqual([]);
+      rerender(<MultiSlider {...defaultProps} withValues />);
+      expect(getValues()).toEqual(['4', '8', '4', '2']);
+      fireEvent.keyDown(screen.getAllByRole('slider')[0], { key: 'ArrowRight' });
+      expect(getValues()).toEqual(['5', '7', '4', '2']);
+    });
+
+    it('supports renderValue', () => {
+      render(
+        <MultiSlider
+          {...defaultProps}
+          withValues
+          renderValue={(value, index) => (
+            <i>
+              {defaultProps.sections[index].name} {value}h
+            </i>
+          )}
+        />
+      );
+      expect(getValues()).toEqual(['first 4h', 'second 8h', 'third 4h', 'fourth 2h']);
+      expect(document.querySelectorAll('.mantine-MultiSlider-value i')).toHaveLength(4);
+    });
+
+    it('supports autoContrast', () => {
+      const getLastColor = () =>
+        Array.from(document.querySelectorAll<HTMLElement>('.mantine-MultiSlider-value'))
+          .at(-1)!
+          .style.getPropertyValue('--multi-slider-value-color');
+      const { rerender } = render(<MultiSlider {...defaultProps} withValues />);
+      expect(getLastColor()).toBe('var(--mantine-color-white)');
+      rerender(<MultiSlider {...defaultProps} withValues autoContrast />);
+      expect(getLastColor()).toBe('var(--mantine-color-black)');
+    });
+  });
 });

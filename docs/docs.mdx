@@ -46,6 +46,16 @@ disable the label. Section labels are also available when the slider is `disable
 
 <Demo data={demos.label} />
 
+## Values inside sections
+
+Set `withValues` to display the value of each section inside it, and `renderValue` to change how
+it looks, it can return any React node. Font size depends on `size`, values are readable
+starting from about `20`. A value that does not fit into its section is hidden.
+
+Set `autoContrast` to use dark text on light sections:
+
+<Demo data={demos.values} />
+
 ## Accessibility
 
 Set `name` on each section to label thumbs, for example, the thumb between `Rent` and `Food`

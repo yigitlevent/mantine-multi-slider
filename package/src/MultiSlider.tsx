@@ -5,6 +5,7 @@ import {
   ElementProps,
   factory,
   Factory,
+  getContrastColor,
   getRadius,
   getSize,
   getThemeColor,
@@ -23,7 +24,7 @@ import React, { useRef, useState } from 'react';
 import { getClosestThumbs, getThumbPositions, getTotal, moveThumb } from './move-thumb';
 import classes from './MultiSlider.module.css';
 
-export type MultiSliderStylesNames = 'root' | 'track' | 'section' | 'thumb' | 'label';
+export type MultiSliderStylesNames = 'root' | 'track' | 'section' | 'value' | 'thumb' | 'label';
 export type MultiSliderCssVariables = {
   root:
     | '--multi-slider-size'
@@ -72,6 +73,15 @@ export interface MultiSliderProps
   /** Content of the label displayed when a section is hovered. When a thumb is hovered, focused or dragged, labels of both sections next to it are displayed. Set to `null` to disable. Value rounded to 2 decimals by default. */
   label?: ((value: number, index: number) => React.ReactNode) | null;
 
+  /** Displays the value of each section inside the section, a value that does not fit is hidden. Font size depends on `size`. `false` by default */
+  withValues?: boolean;
+
+  /** Content displayed inside each section when `withValues` is set, value rounded to 2 decimals by default */
+  renderValue?: (value: number, index: number) => React.ReactNode;
+
+  /** Adjusts color of the values inside sections based on the section color, `theme.autoContrast` by default */
+  autoContrast?: boolean;
+
   /** Hides thumbs and disables interactions, `false` by default */
   disabled?: boolean;
 
@@ -110,11 +120,17 @@ interface DragState {
   current: number[];
 }
 
+function formatValue(value: number) {
+  return Number(value.toFixed(2));
+}
+
 const defaultProps = {
   step: 1,
   minRange: 0,
   size: 'md',
-  label: (value: number) => Number(value.toFixed(2)),
+  label: formatValue,
+  withValues: false,
+  renderValue: formatValue,
 } satisfies Partial<MultiSliderProps>;
 
 const varsResolver = createVarsResolver<MultiSliderFactory>(
@@ -151,6 +167,9 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
     largeStep,
     minRange,
     label,
+    withValues,
+    renderValue,
+    autoContrast,
     disabled,
     size,
     radius,
@@ -331,6 +350,38 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
   const firstVisible = _value.findIndex((item) => item > 0);
   const lastVisible = _value.reduce((last, item, index) => (item > 0 ? index : last), -1);
 
+  const renderSectionValue = (index: number) => {
+    // Part of the section that is covered by the thumb, outer sections start further from it
+    const getInset = (hasThumb: boolean, isOuter: boolean) => {
+      if (!hasThumb || disabled) {
+        return '0px';
+      }
+
+      const covered = 'var(--multi-slider-thumb-size) / 2';
+      return isOuter ? `(var(--multi-slider-size) + ${covered})` : `(${covered})`;
+    };
+
+    const start = getInset(index > 0, index === firstVisible);
+    const end = getInset(index < _value.length - 1, index === lastVisible);
+
+    return (
+      <Box
+        __vars={{
+          '--multi-slider-value-start': `calc(${start} + ${rem(4)})`,
+          '--multi-slider-value-end': `calc(${end} + ${rem(4)})`,
+          '--multi-slider-value-color': getContrastColor({
+            color: sections[index]?.color,
+            theme,
+            autoContrast,
+          }),
+        }}
+        {...getStyles('value')}
+      >
+        <span>{renderValue(_value[index], index)}</span>
+      </Box>
+    );
+  };
+
   const sectionElements = _value.map((item, index) => {
     const first = index === firstVisible;
     const last = index === lastVisible;
@@ -352,7 +403,9 @@ export const MultiSlider = factory<MultiSliderFactory>((_props) => {
         }}
         {...getHoverProps('section', index)}
         {...getStyles('section')}
-      />
+      >
+        {withValues && renderSectionValue(index)}
+      </Box>
     );
   });
 
